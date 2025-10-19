@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafetyHub - Community Emergency Response</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        :root {
+            --primary: #ef4444; --primary-dark: #dc2626;
+            --secondary: #3b82f6; --success: #10b981;
+            --warning: #f59e0b; --bg-dark: #0f172a;
+            --bg-card: #1e293b; --text-light: #f1f5f9;
+            --text-gray: #94a3b8;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: var(--text-light); min-height:100vh; overflow-x:hidden; }
+
+        /* NAVBAR */
+        .navbar { background: rgba(30,41,59,0.95); backdrop-filter:blur(10px); padding:1rem 2rem; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:1000; border-bottom:2px solid rgba(239,68,68,0.3); box-shadow:0 4px 20px rgba(0,0,0,0.3);}
+        .logo { display:flex; align-items:center; gap:0.75rem; font-size:1.5rem; font-weight:bold; color:var(--primary);}
+        .nav-menu { display:flex; gap:2rem; list-style:none; align-items:center; }
+        .nav-menu a { color: var(--text-light); text-decoration:none; font-weight:500; transition: color 0.3s; }
+        .nav-menu a:hover { color: var(--primary); }
+        .btn-login { background: var(--primary); color:white; padding:0.5rem 1.5rem; border-radius:8px; border:none; cursor:pointer; font-weight:600; transition: all 0.3s;}
+        .btn-login:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow:0 4px 12px rgba(239,68,68,0.4); }
+
+        /* HERO WITH LIGHT ANIMATIONS */
+        .hero { text-align:center; padding:4rem 2rem; position:relative; overflow:hidden; min-height: 600px;}
+        .animated-background { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .emergency-beacon { position: absolute; width: 200px; height: 200px; border-radius: 50%; border: 3px solid rgba(255, 182, 193, 0.5); left: 50%; top: 50%; transform: translate(-50%, -50%); animation: emergencyPulse 2s ease-out infinite; }
+        .emergency-beacon:nth-child(2) { animation-delay: 0.6s; }
+        .emergency-beacon:nth-child(3) { animation-delay: 1.2s; }
+        @keyframes emergencyPulse { 0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0.8; } 100% { transform: translate(-50%, -50%) scale(3); opacity: 0; } }
+        .sos-signal { position: absolute; width: 60px; height: 60px; background: radial-gradient(circle, rgba(255, 160, 122, 0.6), transparent); border-radius: 50%; animation: sosFlash 1.5s ease-in-out infinite; box-shadow: 0 0 30px rgba(255, 192, 203, 0.5); }
+        @keyframes sosFlash { 0%, 100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 0.8; transform: scale(1.2); } }
+        .emergency-light { position: absolute; width: 40px; height: 40px; border-radius: 50%; animation: emergencyLights 1s linear infinite; filter: blur(10px); }
+        @keyframes emergencyLights { 0%, 24% { background: radial-gradient(circle, rgba(255, 182, 193, 0.7), transparent); } 25%, 49% { background: transparent; } 50%, 74% { background: radial-gradient(circle, rgba(173, 216, 230, 0.7), transparent); } 75%, 100% { background: transparent; } }
+        .safety-particle { position: absolute; width: 3px; height: 3px; background: rgba(255, 160, 122, 0.6); border-radius: 50%; animation: particleRise 12s linear infinite; }
+        @keyframes particleRise { 0% { transform: translateY(100vh); opacity: 0; } 10% { opacity: 0.8; } 90% { opacity: 0.8; } 100% { transform: translateY(-100vh); opacity: 0; } }
+
+        .hero-content { position: relative; z-index:1; }
+        .hero h1 { font-size:3.5rem; margin-bottom:0.5rem; background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+        .hero h2 { font-size:1.8rem; color: var(--text-gray); margin-bottom:1rem; font-weight:400;}
+        .hero p { font-size:1.15rem; color: var(--text-gray); margin-bottom:2rem; max-width:650px; margin-left:auto; margin-right:auto; line-height:1.7;}
+        .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; }
+        .btn-emergency { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 1rem 2.5rem; border-radius: 50px; border: none; font-size: 1.1rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.3s; box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4); }
+        .btn-emergency:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(239, 68, 68, 0.6); }
+        .btn-learn { background: transparent; color: white; padding: 1rem 2.5rem; border-radius: 50px; border: 2px solid var(--primary); font-size: 1.1rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.3s; }
+        .btn-learn:hover { background: var(--primary); transform: translateY(-3px); }
+
+        .stats-hero { display: flex; justify-content: center; gap: 3rem; margin-top: 3rem; flex-wrap: wrap; }
+        .stat-hero-card { text-align: center; }
+        .stat-hero-number { font-size: 3rem; font-weight: 800; background: linear-gradient(135deg, #ef4444 0%, #f59e0b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-hero-label { color: var(--text-gray); font-size: 0.95rem; margin-top:0.5rem;}
+
+        /* QUICK REPORT SECTION */
+        .quick-report { padding:4rem 2rem; max-width:600px; margin:0 auto; }
+        .report-card { background: var(--bg-card); padding:2.5rem; border-radius:20px; border:2px solid rgba(239,68,68,0.3); box-shadow:0 8px 30px rgba(0,0,0,0.3);}
+        .status-badge { display:inline-flex; align-items:center; gap:0.5rem; background:rgba(16,185,129,0.2); color:var(--success); padding:0.5rem 1rem; border-radius:20px; font-size:0.9rem; font-weight:600; margin-bottom:1.5rem;}
+        .emergency-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:1rem; margin:1.5rem 0;}
+        .emergency-btn { background:var(--bg-dark); padding:1.5rem; border-radius:12px; border:2px solid transparent; cursor:pointer; transition:all 0.3s; text-align:center; font-size:1.1rem;}
+        .emergency-btn:hover { border-color:var(--primary); transform:translateY(-3px);}
+        .location-box { background:var(--bg-dark); padding:1rem; border-radius:10px; margin:1.5rem 0; text-align:left;}
+        .send-alert-btn { width:100%; background:linear-gradient(135deg, var(--primary), var(--primary-dark)); color:white; padding:1.2rem; border:none; border-radius:12px; font-size:1.1rem; font-weight:700; cursor:pointer; margin-top:1rem; transition:all 0.3s;}
+        .send-alert-btn:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(239,68,68,0.5);}
+
+        /* FEATURES SECTION */
+        .features { padding:4rem 2rem; max-width:1200px; margin:0 auto;}
+        .section-header { text-align:center; margin-bottom:3rem;}
+        .section-title { font-size:2.5rem; margin-bottom:1rem;}
+        .section-subtitle { color:var(--text-gray); font-size:1.1rem;}
+        .features-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:2rem;}
+        .feature-card { background:var(--bg-card); padding:2rem; border-radius:16px; border:2px solid transparent; transition:all 0.3s;}
+        .feature-card:hover { border-color:var(--primary); transform:translateY(-5px); box-shadow:0 10px 30px rgba(239,68,68,0.2);}
+        .feature-icon { width:60px; height:60px; background:linear-gradient(135deg, var(--primary), var(--warning)); border-radius:12px; display:flex; align-items:center; justify-content:center; margin-bottom:1.5rem;}
+        .feature-card h3 { font-size:1.4rem; margin-bottom:0.75rem;}
+        .feature-card p { color:var(--text-gray); line-height:1.6;}
+
+        /* RESPONDER SECTION */
+        .responder-section { padding:4rem 2rem; background:linear-gradient(135deg, rgba(239,68,68,0.05) 0%, rgba(30,41,59,0.5) 100%);}
+        .responder-content { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:center;}
+        .responder-text h2 { font-size:2.5rem; margin-bottom:1rem;}
+        .responder-text p { color:var(--text-gray); font-size:1.1rem; margin-bottom:2rem; line-height:1.7;}
+        .responder-text ul { list-style:none; margin:2rem 0;}
+        .responder-text ul li { padding:0.75rem 0; display:flex; align-items:center; gap:0.75rem; color:var(--text-gray);}
+        .responder-dashboard { background:var(--bg-card); padding:2rem; border-radius:16px; border:2px solid rgba(239,68,68,0.3);}
+        .alert-item { background:var(--bg-dark); padding:1.5rem; border-radius:12px; margin-bottom:1rem; border-left:4px solid var(--primary);}
+        .alert-item h4 { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;}
+        .priority-badge { background:rgba(239,68,68,0.2); color:var(--primary); padding:0.25rem 0.75rem; border-radius:12px; font-size:0.85rem;}
+        .alert-details { color:var(--text-gray); font-size:0.9rem; margin:0.5rem 0;}
+        .alert-actions { display:flex; gap:0.5rem; margin-top:1rem;}
+        .btn-accept { background:var(--primary); color:white; padding:0.5rem 1rem; border:none; border-radius:8px; cursor:pointer; font-weight:600; flex:1;}
+
+        /* STATS SECTION */
+        .stats-section { padding:4rem 2rem; max-width:1200px; margin:0 auto;}
+        .stats-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:2rem; margin-top:2rem;}
+        .stat-card { background:var(--bg-card); padding:2.5rem; border-radius:16px; text-align:center; border:2px solid rgba(239,68,68,0.2); transition:all 0.3s;}
+        .stat-card:hover { transform:translateY(-5px); border-color:var(--primary);}
+        .stat-number { font-size:3rem; font-weight:800; background:linear-gradient(135deg, #ef4444 0%, #f59e0b 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:0.5rem;}
+        .stat-label { color:var(--text-gray); font-size:1.1rem;}
+        .stat-desc { color:var(--text-gray); font-size:0.9rem; margin-top:0.5rem;}
+
+        /* HEATMAP SECTION */
+        .heatmap-section { padding:4rem 2rem; background:linear-gradient(135deg, rgba(59,130,246,0.05) 0%, rgba(30,41,59,0.5) 100%);}
+        .heatmap-content { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:2fr 1fr; gap:2rem;}
+        .heatmap-visual { background:var(--bg-card); padding:2rem; border-radius:16px; border:2px solid rgba(59,130,246,0.3); height:400px; display:flex; align-items:center; justify-content:center; position:relative;}
+        .incidents-list { background:var(--bg-card); padding:2rem; border-radius:16px;}
+        .incident-item { padding:1rem; border-bottom:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; align-items:center;}
+
+        /* ADMIN SECTION */
+        .admin-section { padding:4rem 2rem; max-width:1200px; margin:0 auto;}
+        .admin-content { display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:center;}
+        .admin-features { list-style:none;}
+        .admin-features li { padding:1rem; background:var(--bg-card); margin-bottom:1rem; border-radius:12px; display:flex; align-items:center; gap:1rem;}
+
+        /* FOOTER */
+        .footer { background:var(--bg-card); padding:3rem 2rem; border-top:2px solid rgba(239,68,68,0.3);}
+        .footer-content { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:2rem;}
+        .footer-section h3 { margin-bottom:1rem; color:var(--primary);}
+        .footer-section p, .footer-section a { color:var(--text-gray); text-decoration:none; display:block; margin:0.5rem 0;}
+        .footer-section a:hover { color:var(--primary);}
+        .footer-bottom { text-align:center; margin-top:2rem; padding-top:2rem; border-top:1px solid rgba(255,255,255,0.1); color:var(--text-gray);}
+
+        /* MODAL */
+        .modal { position:fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.85); display:none; align-items:center; justify-content:center; z-index:2000;}
+        .modal.active { display:flex; }
+        .modal-content-split { background: var(--bg-card); border-radius:16px; max-width:1100px; width:90%; display:flex; overflow:hidden; max-height:90vh; position:relative;}
+        .modal-left { flex:1; background: linear-gradient(135deg, rgba(239,68,68,0.1) 0%, rgba(30,41,59,0.95) 100%); padding:3rem; overflow-y:auto; border-right:2px solid rgba(239,68,68,0.3);}
+        .modal-right { flex:1; padding:3rem; display:flex; flex-direction:column; justify-content:center; background: var(--bg-card);}
+        .info-section { margin-bottom:2rem;}
+        .info-section ul { list-style-type:none; padding-left:0;}
+        .info-section ul li { padding-left:1.5rem; position:relative; margin-bottom:0.5rem;}
+        .info-section ul li:before { content:"✓"; position:absolute; left:0; color: var(--primary); font-weight:bold;}
+        .modal-close { position:absolute; top:1rem; right:1rem; background:none; border:none; color: var(--text-light); cursor:pointer; font-size:1.5rem; z-index:10; }
+        input { width:100%; padding:0.75rem; border-radius:8px; border:1px solid var(--text-gray); background: var(--bg-dark); color: var(--text-light); margin-bottom:1rem;}
+
+        @media (max-width:768px){
+            .nav-menu { display:none;}
+            .hero h1 { font-size:2rem;}
+            .responder-content, .heatmap-content, .admin-content { grid-template-columns:1fr;}
+            .modal-content-split { flex-direction:column;}
+            .modal-left { border-right:none; border-bottom:2px solid rgba(239,68,68,0.3); padding:2rem; }
+            .modal-right { padding:2rem;}
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><i data-lucide="shield-alert"></i> SafetyHub</div>
+        <ul class="nav-menu">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#responders">For Responders</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <button class="btn-login" onclick="showLoginModal()">Login / Sign Up</button>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="animated-background">
+            <div class="emergency-beacon"></div>
+            <div class="emergency-beacon"></div>
+            <div class="emergency-beacon"></div>
+            <div class="sos-signal" style="top:20%; left:15%;"></div>
+            <div class="sos-signal" style="top:70%; right:20%;"></div>
+            <div class="sos-signal" style="bottom:25%; left:70%;"></div>
+            <div class="emergency-light" style="top:30%; left:25%;"></div>
+            <div class="emergency-light" style="top:50%; right:30%;"></div>
+            <div class="emergency-light" style="bottom:35%; left:60%;"></div>
+            <div class="safety-particle" style="left: 10%;"></div>
+            <div class="safety-particle" style="left: 30%; animation-delay: 2s;"></div>
+            <div class="safety-particle" style="left: 50%; animation-delay: 4s;"></div>
+            <div class="safety-particle" style="left: 70%; animation-delay: 1s;"></div>
+            <div class="safety-particle" style="left: 90%; animation-delay: 3s;"></div>
+        </div>
+        
+        <div class="hero-content">
+            <h1>Community Safety Platform</h1>
+            <h2>Help When You Need It Most</h2>
+            <p>Instant emergency response connecting you with verified volunteers, authorities, and nearby help. One tap could save a life.</p>
+            
+            <div class="cta-buttons">
+                <button class="btn-emergency" onclick="document.querySelector('.quick-report').scrollIntoView({behavior:'smooth'})">
+                    <i data-lucide="alert-circle" style="width:24px; height:24px;"></i>
+                    Send SOS Alert
+                </button>
+                <button class="btn-learn" onclick="showLoginModal()">
+                    <i data-lucide="user-plus" style="width:24px; height:24px;"></i>
+                    Become a Volunteer
+                </button>
+            </div>
+            
+            <div class="stats-hero">
+                <div class="stat-hero-card">
+                    <div class="stat-hero-number">24/7</div>
+                    <div class="stat-hero-label">Active Support</div>
+                </div>
+                <div class="stat-hero-card">
+                    <div class="stat-hero-number">20+</div>
+                    <div class="stat-hero-label">Volunteers</div>
+                </div>
+                <div class="stat-hero-card">
+                    <div class="stat-hero-number">95%</div>
+                    <div class="stat-hero-label">Response Rate</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="quick-report">
+        <div class="report-card">
+            <h2 style="font-size:2rem; margin-bottom:1rem; text-align:center;">Quick Emergency Report</h2>
+            <div class="status-badge">
+                <i data-lucide="check-circle" style="width:16px; height:16px;"></i>
+                System Active
+            </div>
+            
+            <div class="emergency-grid">
+                <div class="emergency-btn">🚨 Accident</div>
+                <div class="emergency-btn">🚑 Medical</div>
+                <div class="emergency-btn">🔥 Fire</div>
+                <div class="emergency-btn">👮 Crime</div>
+            </div>
+            
+            <div class="location-box">
+                <h4 style="margin-bottom:0.5rem;">Select Your Location</h4>
+                <select id="citySelector" style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid rgba(239,68,68,0.3); background:var(--bg-dark); color:var(--text-light); font-size:1rem; margin-top:0.5rem; cursor:pointer;">
+                    <option value="">Choose your city...</option>
+                    <option value="sullia">Sullia</option>
+                    <option value="puttur">Puttur</option>
+                    <option value="mangalore">Mangalore</option>
+                    <option value="madikeri">Madikeri</option>
+                    <option value="mysore">Mysore</option>
+                    <option value="virajpet">Virajpet</option>
+                    <option value="kushalnagar">Kushalnagar</option>
+                    <option value="hunsur">Hunsur</option>
+                    <option value="Chickmangaluru">Chikamangaluru</option>
+                    <option value="hassan">Hassan</option>
+                </select>
+                <p id="locationStatus" style="color:var(--text-gray); font-size:0.85rem; margin-top:0.75rem;">
+                    <i data-lucide="map-pin" style="width:14px; height:14px;"></i> Select a city to continue
+                </p>
+            </div>
+            
+            <button class="send-alert-btn">Send Emergency Alert</button>
+            <p style="text-align:center; color:var(--text-gray); font-size:0.85rem; margin-top:1rem;">
+                Your location and emergency type will be shared with nearby responders
+            </p>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <div class="section-header">
+            <h2 class="section-title">Comprehensive Safety Features</h2>
+            <p class="section-subtitle">Everything you need to stay safe and help others in emergencies</p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i data-lucide="zap" style="color:white; width:30px; height:30px;"></i></div>
+                <h3>One-Tap SOS</h3>
+                <p>Send emergency alerts instantly with your location. Help arrives faster when every second counts.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i data-lucide="users" style="color:white; width:30px; height:30px;"></i></div>
+                <h3>Verified Volunteer Network</h3>
+                <p>Connect with trained, background-checked volunteers in your area ready to assist.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i data-lucide="navigation" style="color:white; width:30px; height:30px;"></i></div>
+                <h3>Live Location Tracking</h3>
+                <p>Real-time tracking of responders en route. Know exactly when help will arrive.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i data-lucide="map" style="color:white; width:30px; height:30px;"></i></div>
+                <h3>Safety Heatmaps</h3>
+                <p>View community safety data to avoid risky areas and make informed decisions.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i data-lucide="bell" style="color:white; width:30px; height:30px;"></i></div>
+                <h3>Smart Notifications</h3>
+                <p>Get alerts about emergencies nearby. Stay informed about your community's safety.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i data-lucide="shield-check" style="color:white; width:30px; height:30px;"></i></div>
+                <h3>Privacy Protected</h3>
+                <p>Your data is encrypted and secure. We prioritize your privacy and safety.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="responder-section" id="responders">
+        <div class="responder-content">
+            <div class="responder-text">
+                <h2>For Responders & Volunteers</h2>
+                <h3 style="font-size:2rem; color:var(--text-gray); margin-bottom:1.5rem;">Powerful Tools for First Responders</h3>
+                <p>A streamlined dashboard designed for emergency responders and verified volunteers. Accept alerts, navigate to emergencies, and coordinate with other responders in real-time.</p>
+                <ul>
+                    <li><i data-lucide="check" style="color:var(--success);"></i> Instant alert notifications with emergency details</li>
+                    <li><i data-lucide="check" style="color:var(--success);"></i> Turn-by-turn navigation to incident location</li>
+                    <li><i data-lucide="check" style="color:var(--success);"></i> Communication tools for team coordination</li>
+                    <li><i data-lucide="check" style="color:var(--success);"></i> Response time tracking and analytics</li>
+                </ul>
+                <button class="btn-emergency" style="margin-top:1rem;" onclick="showLoginModal()">Join as Responder</button>
+            </div>
+            
+            <div class="responder-dashboard">
+                <h3 style="margin-bottom:0.5rem;">Active Emergencies</h3>
+                <p style="color:var(--text-gray); margin-bottom:1.5rem; font-size:0.9rem;">3 Active</p>
+                
+                <div class="alert-item">
+                    <h4>
+                        <span>Medical Emergency</span>
+                        <span class="priority-badge">High Priority</span>
+                    </h4>
+                    <p class="alert-details">ID: E-2024-001</p>
+                    <p class="alert-details">📍 Mangalore - City Hospital Area · 0.8 km</p>
+                    <p class="alert-details" style="color:var(--warning);">2 min ago</p>
+                    <div class="alert-actions">
+                        <button class="btn-accept">Accept & Navigate</button>
+                    </div>
+                </div>
+                
+                <div class="alert-item">
+                    <h4>
+                        <span>Vehicle Accident</span>
+                        <span class="priority-badge" style="background:rgba(59,130,246,0.2); color:var(--secondary);">Responding</span>
+                    </h4>
+                    <p class="alert-details">ID: E-2024-002</p>
+                    <p class="alert-details">📍 Mysore - Ring Road Junction · 1.2 km</p>
+                    <p class="alert-details">5 min ago</p>
+                </div>
+                
+                <div style="text-align:center; margin-top:1.5rem; color:var(--text-gray);">
+                    <strong style="color:var(--success); font-size:1.5rem;">12</strong> Resolved Today
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-section">
+        <div class="section-header">
+            <h2 class="section-title">Making Communities Safer</h2>
+            <p class="section-subtitle">Real impact through technology and community collaboration</p>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">42%</div>
+                <div class="stat-label">Faster Response Times</div>
+                <div class="stat-desc">Average improvement in emergency response</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">All time support</div>
+                <div class="stat-desc">Citizens are ready to help through our platform</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">3.2</div>
+                <div class="stat-label">Average Response</div>
+                <div class="stat-desc">Minutes from alert to responder arrival</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">10+</div>
+                <div class="stat-label">Cities Covered</div>
+                <div class="stat-desc">And growing every month</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="heatmap-section">
+        <div class="section-header">
+            <h2 class="section-title">Safety Heatmap</h2>
+            <p class="section-subtitle">Live incident data across your community</p>
+        </div>
+        
+        <div class="heatmap-content">
+            <div class="heatmap-visual">
+                <div style="text-align:center;">
+                    <i data-lucide="map" style="width:80px; height:80px; color:var(--primary); margin-bottom:1rem;"></i>
+                   
+                    <p style="
+    color: var(--text-light);
+    background-image: url('./images/help.jpg');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    margin-top: 1rem;
+    padding: 8rem;
+    border-radius: 12px;
+    min-height: 350px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.5rem;
+    text-shadow: 0 0 5px rgba(0,0,0,0.7);
+">
+    Incident Density: Low → Medium → High
+</p>
+                </div>
+            </div>
+            
+            <div class="incidents-list">
+                <h3 style="margin-bottom:1.5rem;">Recent Incidents (24h)</h3>
+                <div class="incident-item">
+                    <div>
+                        <strong>Accident</strong>
+                        <p style="color:var(--text-gray); font-size:0.9rem;">Mangalore - MG Road</p>
+                    </div>
+                    <span style="color:var(--text-gray); font-size:0.85rem;">2h ago</span>
+                </div>
+                <div class="incident-item">
+                    <div>
+                        <strong>Medical</strong>
+                        <p style="color:var(--text-gray); font-size:0.9rem;">Mysore - KR Circle</p>
+                    </div>
+                    <span style="color:var(--text-gray); font-size:0.85rem;">4h ago</span>
+                </div>
+                <div class="incident-item">
+                    <div>
+                        <strong>Fire</strong>
+                        <p style="color:var(--text-gray); font-size:0.9rem;">Puttur - Market Area</p>
+                    </div>
+                    <span style="color:var(--text-gray); font-size:0.85rem;">5h ago</span>
+                </div>
+                <div class="incident-item">
+                    <div>
+                        <strong>Crime</strong>
+                        <p style="color:var(--text-gray); font-size:0.9rem;">Madikeri - Raja's Seat</p>
+                    </div>
+                    <span style="color:var(--text-gray); font-size:0.85rem;">6h ago</span>
+                </div>
+                <div class="incident-item" style="border-bottom:none;">
+                    <div>
+                        <strong>Medical</strong>
+                        <p style="color:var(--text-gray); font-size:0.9rem;">Sullia - Town Center</p>
+                    </div>
+                    <span style="color:var(--text-gray); font-size:0.85rem;">7h ago</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="admin-section">
+        <div class="admin-content">
+            <div>
+                <h2 style="font-size:2.5rem; margin-bottom:1rem;">For Administrators</h2>
+                <h3 style="font-size:2rem; color:var(--text-gray); margin-bottom:1.5rem;">Data-Driven Safety Insights</h3>
+                <p style="color:var(--text-gray); font-size:1.1rem; line-height:1.7; margin-bottom:2rem;">
+                    Real-time safety heatmaps help authorities identify high-risk areas, allocate resources effectively, and make data-driven decisions to improve community safety.
+                </p>
+                
+                <ul class="admin-features">
+                    <li>
+                        <i data-lucide="map-pin" style="color:var(--primary);"></i>
+                        <div>
+                            <strong>Geographic Analysis</strong>
+                            <p style="color:var(--text-gray); font-size:0.9rem; margin-top:0.25rem;">Visualize incident patterns across your city</p>
+                        </div>
+                    </li>
+                    <li>
+                        <i data-lucide="trending-up" style="color:var(--primary);"></i>
+                        <div>
+                            <strong>Trend Monitoring</strong>
+                            <p style="color:var(--text-gray); font-size:0.9rem; margin-top:0.25rem;">Track safety improvements over time</p>
+                        </div>
+                    </li>
+                    <li>
+                        <i data-lucide="alert-triangle" style="color:var(--primary);"></i>
+                        <div>
+                            <strong>Risk Assessment</strong>
+                            <p style="color:var(--text-gray); font-size:0.9rem; margin-top:0.25rem;">Identify and prioritize high-risk zones</p>
+                        </div>
+                    </li>
+                    <li>
+                        <i data-lucide="megaphone" style="color:var(--primary);"></i>
+                        <div>
+                            <strong>Public Awareness</strong>
+                            <p style="color:var(--text-gray); font-size:0.9rem; margin-top:0.25rem;">Share safety data with the community</p>
+                        </div>
+                    </li>
+                </ul>
+                
+                <button class="btn-emergency" style="margin-top:2rem;" onclick="showLoginModal()">View Admin Dashboard</button>
+            </div>
+            
+            <div style="background:var(--bg-card); padding:2rem; border-radius:16px; border:2px solid rgba(239,68,68,0.3);">
+                <img src="./images/community.jpg" alt="Dashboard Preview" style="width:100%; border-radius:12px;">
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>SafetyHub</h3>
+                <p>Community-powered emergency response platform connecting citizens with help when they need it most.</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Emergency Services</h3>
+                <p>Police: 911</p>
+                <p>Fire: 911</p>
+                <p>Medical: 911</p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="#about">About Us</a>
+                <a href="#volunteer">Become a Volunteer</a>
+                <a href="#resources">Safety Resources</a>
+                <a href="#privacy">Privacy Policy</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p>safehub101@gmail.com</p>
+                <p>Community Support Hub<br>Kurunjibagh,sullia,Dakshina Kannada </p>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>© 2024 SafetyHub. All rights reserved.</p>
+            <p style="margin-top:0.5rem;">
+                <a href="#terms" style="color:var(--text-gray); margin:0 1rem;">Terms of Service</a>
+                <a href="#privacy" style="color:var(--text-gray); margin:0 1rem;">Privacy Policy</a>
+                <a href="#cookies" style="color:var(--text-gray); margin:0 1rem;">Cookie Policy</a>
+            </p>
+        </div>
+    </footer>
+
+    <div id="loginModal" class="modal">
+        <div class="modal-content-split">
+            <button class="modal-close" onclick="closeLoginModal()">×</button>
+
+            <div class="modal-left">
+                <div style="max-width:500px;">
+                    <h2 style="margin-bottom:1rem; color:var(--primary); font-size:2rem;">What is Community Safety Hub?</h2>
+                    <div class="info-section">
+                        <h3 style="margin-bottom:0.75rem; color: var(--text-light);">Background</h3>
+                        <p style="color:var(--text-gray); line-height:1.6; margin-bottom:1.5rem;">
+                            In many cities, emergencies like accidents, crimes, and medical issues are reported through scattered hotlines. Citizens struggle to quickly access the right help, while delays in response often worsen situations. Local resources remain underutilized.
+                        </p>
+                    </div>
+                    <div class="info-section">
+                        <h3 style="margin-bottom:0.75rem; color: var(--text-light);">Our Solution</h3>
+                        <p style="color:var(--text-gray); line-height:1.6; margin-bottom:1.5rem;">
+                            A Community Safety & Emergency Response Hub that enables citizens to instantly report emergencies, send location-based SOS alerts, connect with nearby verified volunteers, and track live response updates.
+                        </p>
+                    </div>
+                    <div class="info-section">
+                        <h3 style="margin-bottom:0.75rem; color: var(--text-light);">Key Features</h3>
+                        <ul style="color: var(--text-gray); line-height:1.8;">
+                            <li>Fast SOS reporting and location sharing</li>
+                            <li>Connect with official responders + verified volunteers</li>
+                            <li>Live updates and tracking of response times</li>
+                            <li>Safety heatmaps highlighting risky areas</li>
+                            <li>Offline fallback via SMS</li>
+                        </ul>
+                    </div>
+                    <div style="margin-top:2rem; text-align:center;">
+                        <div style="width:100%; height:200px; background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(30, 41, 59, 0.85)), url('https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?w=800&q=80') center/cover; border-radius:12px; display:flex; align-items:center; justify-content:center; border:2px solid rgba(239,68,68,0.3); position:relative; overflow:hidden;">
+                            <div style="position:relative; z-index:2;">
+                                <i data-lucide="users" style="width:60px; height:60px; margin-bottom:0.5rem; color: var(--primary);"></i>
+                                <p style="font-weight:600; color:var(--text-light); font-size:1.2rem;">Community Together</p>
+                                <p style="font-size:0.85rem; color:var(--text-light);">Helping Each Other in Times of Need</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-right">
+                <!-- LOGIN FORM -->
+                <div id="loginFormContainer">
+                    <h2 style="margin-bottom:1.5rem; text-align:center;">Login to SafetyHub</h2>
+                    <form id="loginForm" onsubmit="handleLogin(event)">
+                        <label style="display:block; margin-bottom:0.5rem;">Email</label>
+                        <input id="loginEmail" type="email" required placeholder="Enter your email">
+                        
+                        <label style="display:block; margin-bottom:0.5rem;">Password</label>
+                        <input id="loginPassword" type="password" required placeholder="Enter your password">
+                        
+                        <button type="submit" style="width:100%; background:var(--primary); color:white; padding:0.75rem; border:none; border-radius:8px; font-weight:600; cursor:pointer; font-size:1rem;">Login</button>
+                    </form>
+                    <p style="margin-top:1rem; text-align:center; color: var(--text-gray); font-size:0.9rem;">
+                        Don't have an account? <a href="#" onclick="showSignUpForm(); return false;" style="color: var(--primary); text-decoration:underline; font-weight:600;">Sign Up</a>
+                    </p>
+                </div>
+
+                <!-- SIGN UP FORM (Initially Hidden) -->
+                <div id="signupFormContainer" style="display:none;">
+                    <h2 style="margin-bottom:1.5rem; text-align:center;">Create Your Account</h2>
+                    <form id="signupForm" onsubmit="handleSignUp(event)">
+                        <label style="display:block; margin-bottom:0.5rem;">Full Name</label>
+                        <input id="signupName" type="text" required placeholder="Enter your full name">
+                        
+                        <label style="display:block; margin-bottom:0.5rem;">Email</label>
+                        <input id="signupEmail" type="email" required placeholder="Enter your email">
+                        
+                        <label style="display:block; margin-bottom:0.5rem;">Password</label>
+                        <input id="signupPassword" type="password" required placeholder="Minimum 6 characters" minlength="6">
+                        
+                        <label style="display:block; margin-bottom:0.5rem;">Confirm Password</label>
+                        <input id="signupConfirmPassword" type="password" required placeholder="Re-enter your password" minlength="6">
+                        
+                        <button type="submit" style="width:100%; background:var(--primary); color:white; padding:0.75rem; border:none; border-radius:8px; font-weight:600; cursor:pointer; font-size:1rem; margin-top:0.5rem;">Create Account</button>
+                    </form>
+                    <p style="margin-top:1rem; text-align:center; color: var(--text-gray); font-size:0.9rem;">
+                        Already have an account? <a href="#" onclick="showLoginForm(); return false;" style="color: var(--primary); text-decoration:underline; font-weight:600;">Login</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // ============================================
+        // API CONFIGURATION - BACKEND CONNECTION
+        // ============================================
+        const API_URL = 'http://127.0.0.1:5000/api';
+
+
+        let currentUser = null;
+        let selectedCity = '';
+        let selectedEmergencyType = '';
+
+        // ============================================
+        // AUTHENTICATION FUNCTIONS
+        // ============================================
+        
+        // Show/Hide Login and SignUp Forms
+        function showSignUpForm() {
+            document.getElementById('loginFormContainer').style.display = 'none';
+            document.getElementById('signupFormContainer').style.display = 'block';
+        }
+
+        function showLoginForm() {
+            document.getElementById('signupFormContainer').style.display = 'none';
+            document.getElementById('loginFormContainer').style.display = 'block';
+        }
+
+        // Login function
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            // Show loading state
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Logging in...';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    currentUser = data.user;
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    
+                    alert("✅ Login successful! Welcome back, " + data.user.name + "!");
+                    closeLoginModal();
+                    updateUIForLoggedInUser();
+                    
+                    // Reset form
+                    document.getElementById('loginForm').reset();
+                } else {
+                    alert("❌ Login failed: " + (data.message || 'Invalid email or password'));
+                }
+            } catch (error) {
+                console.error("❌ Login error:", error);
+                alert("⚠️ Cannot connect to server. Please make sure:\n\n1. Backend server is running (node server.js)\n2. Server is running on port 5000\n3. Check console for errors (F12)");
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Sign up function
+        async function handleSignUp(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+
+            // Validate passwords match
+            if (password !== confirmPassword) {
+                alert("⚠️ Passwords don't match!");
+                return;
+            }
+
+            // Validate password length
+            if (password.length < 6) {
+                alert("⚠️ Password must be at least 6 characters!");
+                return;
+            }
+
+            // Show loading state
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Creating Account...';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        email: email,
+                        password: password,
+                        role: 'citizen'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert("✅ Account created successfully!\n\nYou can now login with your credentials.");
+                    
+                    // Reset signup form and show login form
+                    document.getElementById('signupForm').reset();
+                    showLoginForm();
+                    
+                    // Pre-fill email in login form
+                    document.getElementById('loginEmail').value = email;
+                } else {
+                    alert("❌ Sign up failed: " + (data.message || 'Email may already be registered'));
+                }
+            } catch (error) {
+                console.error("❌ Sign up error:", error);
+                alert("⚠️ Cannot connect to server. Please make sure:\n\n1. Backend server is running (node server.js)\n2. Server is running on port 5000\n3. MongoDB is connected");
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Logout function
+        function handleLogout() {
+            if (confirm("Are you sure you want to logout?")) {
+                currentUser = null;
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                alert("✅ Logged out successfully");
+                updateUIForLoggedOutUser();
+            }
+        }
+
+        // Update UI for logged in user
+        function updateUIForLoggedInUser() {
+            const loginBtn = document.querySelector('.btn-login');
+            if (loginBtn && currentUser) {
+                loginBtn.textContent = currentUser.name;
+                loginBtn.onclick = handleLogout;
+            }
+        }
+
+        // Update UI for logged out user
+        function updateUIForLoggedOutUser() {
+            const loginBtn = document.querySelector('.btn-login');
+            if (loginBtn) {
+                loginBtn.textContent = 'Login / Sign Up';
+                loginBtn.onclick = showLoginModal;
+            }
+        }
+
+        // ============================================
+        // CITY SELECTOR FUNCTIONALITY
+        // ============================================
+        document.addEventListener('DOMContentLoaded', function() {
+            const citySelector = document.getElementById('citySelector');
+            const locationStatus = document.getElementById('locationStatus');
+            
+            citySelector.addEventListener('change', function() {
+                selectedCity = this.value;
+                if (selectedCity) {
+                    const cityNames = {
+                        'sullia': 'Sullia',
+                        'puttur': 'Puttur',
+                        'mangalore': 'Mangalore',
+                        'madikeri': 'Madikeri',
+                        'mysore': 'Mysore',
+                        'virajpet': 'Virajpet',
+                        'kushalnagar': 'Kushalnagar',
+                        'hunsur': 'Hunsur',
+                        'Chickmangaluru': 'Chikamangaluru',
+                        'hassan': 'Hassan'
+                    };
+                    locationStatus.innerHTML = `<i data-lucide="check-circle" style="width:14px; height:14px;"></i> <span style="color:var(--success);">Monitoring emergencies in ${cityNames[selectedCity]}</span>`;
+                    lucide.createIcons();
+                } else {
+                    locationStatus.innerHTML = `<i data-lucide="map-pin" style="width:14px; height:14px;"></i> Select a city to continue`;
+                    lucide.createIcons();
+                }
+            });
+
+            // Check if user is already logged in
+            const token = localStorage.getItem('token');
+            const savedUser = localStorage.getItem('user');
+            
+            if (token && savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateUIForLoggedInUser();
+            }
+            
+            console.log("🚀 SafetyHub initialized!");
+            console.log("📡 Backend API:", API_URL);
+            console.log("💡 Make sure backend server is running: node server.js");
+        });
+
+        // ============================================
+        // EMERGENCY TYPE SELECTION
+        // ============================================
+        const emergencyButtons = document.querySelectorAll('.emergency-btn');
+        emergencyButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                emergencyButtons.forEach(b => b.style.borderColor = 'transparent');
+                this.style.borderColor = 'var(--primary)';
+                selectedEmergencyType = this.textContent.trim();
+            });
+        });
+
+        // ============================================
+        // SEND EMERGENCY ALERT WITH BACKEND
+        // ============================================
+        document.querySelector('.send-alert-btn').addEventListener('click', async function() {
+            if (!selectedCity) {
+                alert('⚠️ Please select your city first!');
+                return;
+            }
+            if (!selectedEmergencyType) {
+                alert('⚠️ Please select an emergency type!');
+                return;
+            }
+            
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('⚠️ Please login first to send emergency alerts!');
+                showLoginModal();
+                return;
+            }
+            
+            const cityNames = {
+                'sullia': 'Sullia',
+                'puttur': 'Puttur',
+                'mangalore': 'Mangalore',
+                'madikeri': 'Madikeri',
+                'mysore': 'Mysore',
+                'virajpet': 'Virajpet',
+                'kushalnagar': 'Kushalnagar',
+                'hunsur': 'Hunsur',
+                'Chickmangaluru': 'Chikamangaluru',
+                'hassan': 'Hassan'
+            };
+            
+            // Extract emergency type (remove emoji)
+            const emergencyType = selectedEmergencyType.split(' ')[1].toLowerCase();
+            
+            try {
+                const response = await fetch(`${API_URL}/emergencies`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        type: emergencyType,
+                        location: cityNames[selectedCity],
+                        description: `${emergencyType} emergency in ${cityNames[selectedCity]}`
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert(`🚨 EMERGENCY ALERT SENT!\n\nLocation: ${cityNames[selectedCity]}\nEmergency Type: ${selectedEmergencyType}\n\nID: ${data._id}\n\nNearby responders have been notified!`);
+                    
+                    // Reset selections
+                    selectedCity = '';
+                    selectedEmergencyType = '';
+                    document.getElementById('citySelector').value = '';
+                    emergencyButtons.forEach(b => b.style.borderColor = 'transparent');
+                    document.getElementById('locationStatus').innerHTML = `<i data-lucide="map-pin" style="width:14px; height:14px;"></i> Select a city to continue`;
+                    lucide.createIcons();
+                } else {
+                    alert('❌ Failed to send alert: ' + (data.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('❌ Error sending alert:', error);
+                alert('⚠️ Failed to send emergency alert. Please check if backend server is running.');
+            }
+        });
+
+        // ============================================
+        // MODAL FUNCTIONS
+        // ============================================
+        function showLoginModal(){ 
+            document.getElementById('loginModal').classList.add('active');
+            // Always show login form first
+            showLoginForm();
+            lucide.createIcons();
+        }
+        
+        function closeLoginModal(){ 
+            document.getElementById('loginModal').classList.remove('active');
+            // Reset both forms
+            document.getElementById('loginForm').reset();
+            document.getElementById('signupForm').reset();
+            // Show login form by default for next time
+            showLoginForm();
+        }
+        // Reinitialize icons after page load
+        window.addEventListener('load', () => {
+            lucide.createIcons();
+        });
+    </script>
+    <script src="https://unpkg.com/lucide@latest" onload="lucide.createIcons()"></script>
+</body>
+</html>
